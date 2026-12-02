@@ -1,4 +1,5 @@
 import datetime
+import json
 import pytest
 import main
 
@@ -9,7 +10,7 @@ import main
 def tempData(tmp_path,monkeypatch): # returns eventpath back to normal after
     monkeypatch.setattr(main, 'EVENTS_FILE', tmp_path / 'events.json')
     monkeypatch.setattr(main, 'DELETED_FILE', tmp_path / 'deleted_events.json')
-    monkeypatch.setattr(main, 'events', {})
+    monkeypatch.setattr(main, 'localEvents', {})
     monkeypatch.setattr(main, 'pendingDeletes', [])
     monkeypatch.setattr(main, 'eventNum', 1)
 
@@ -30,14 +31,14 @@ def test_parseTime_invalid():
 def test_addEvent_storesEvent():
     main.addEvent('Essay due', datetime.date(2026,11,4),'0900','CS101', None)
 
-    assert main.events[1]['desc'] == 'Essay due'
-    assert main.events[1]['type'] == 'O'
+    assert main.localEvents[1]['desc'] == 'Essay due'
+    assert main.localEvents[1]['type'] == 'O'
 
 def test_addEvent_recurring():
     main.addEvent('Lecture notes to be completed',datetime.date(2026,10,25),'0800','11121','WEEKLY')
 
-    assert main.events[1]['type'] == 'R'
-    assert main.events[1]['freq'] == 'WEEKLY'
+    assert main.localEvents[1]['type'] == 'R'
+    assert main.localEvents[1]['freq'] == 'WEEKLY'
 
 def test_addEvent_savesToFile():
     main.addEvent('Lecture notes to be completed',datetime.date(2026,10,28),'1100','11221','MONTHLY')
@@ -45,4 +46,12 @@ def test_addEvent_savesToFile():
     assert main.EVENTS_FILE.exists()
 
 def test_deleteEvent_deleteAnEvent():
-    main.deleteEvent()
+    main.addEvent('Essay due', datetime.date(2026, 11, 4), '0900', 'CS101', None)
+    uid = main.localEvents[1]['uid']
+
+    main.deleteEvent(1)
+
+    assert 1 not in main.localEvents
+    assert main.pendingDeletes == [uid]
+    assert json.loads(main.EVENTS_FILE.read_text()) == {}
+    assert json.loads(main.DELETED_FILE.read_text()) == [uid]

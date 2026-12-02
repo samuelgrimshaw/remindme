@@ -277,8 +277,8 @@ def syncEvents():
                 if eventUID in globalUIDs:
                     localEtag = detail['etag']
                     globalEtag = globalUIDs[eventUID].get_property(dav.GetEtag())
-                    if localEtag != globalEtag:
-                        #finish    
+                    if localEtag != globalEtag:  
+                        
 
 
                 if eventUID in globalUIDs and needsUpdating == False:
@@ -286,7 +286,7 @@ def syncEvents():
                 elif eventUID in globalUIDs and needsUpdating:
                     syncUpdates(start,title,eventUID,globalUIDs)
                     detail['needsUpdating'] = False
-                else:
+                else: 
                     if detail['syncedPrev'] == False:
                         newEvent = syncCreate(eventFreq,start,title,eventUID,calendar)
                         detail['needsUpdating'] = False
@@ -308,10 +308,6 @@ def syncEvents():
                     if isinstance(start, datetime.datetime):
                         start = start.astimezone(ZoneInfo("Europe/London"))
                         addEvent(title,start.date(),start.strftime('%H%M'),'',None,uid,True)
-
-
-                
-
             saveEvents()
     except AuthorizationError:
         try:
